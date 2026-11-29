@@ -1,0 +1,19 @@
+// GANTI fungsi doGet lama saja. Jangan menambah doGet kedua.
+// Semua fungsi lain dan database tetap dipertahankan.
+function doGet(e) {
+  if (e && e.parameter && e.parameter.api === 'media') {
+    var result;
+    try {
+      var data = getMedia();
+      result = {success: data.success !== false, updated: data.updated || null,
+        items: (data.success === false ? [] : (data.items || [])).map(function(m) {
+          return {id:String(m.id),title:String(m.title),category:String(m.category),unit:String(m.unit),mime:String(m.mime),size:Number(m.size)||0,date:m.date||null,url:String(m.url),preview:String(m.preview),download:String(m.download)};
+        })};
+    } catch (err) { result = {success:false,items:[]}; }
+    return ContentService.createTextOutput('mediaHubReceive(' + JSON.stringify(result) + ');')
+      .setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  return HtmlService.createHtmlOutputFromFile('Index')
+    .setTitle('Marketing Media Hub')
+    .addMetaTag('viewport','width=device-width, initial-scale=1');
+}
